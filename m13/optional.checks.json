@@ -1,0 +1,11 @@
+{
+  "checks": [
+    {
+      "id": "replay",
+      "describe": "The saved decision and actor are reused on replay.",
+      "run": "if [ -d labs/m13 ]; then python3 -m unittest discover -s labs/m13 -p test_fixture.py -k test_completed_withhold_rejected_and_replay_uses_no_services; else python3 -m unittest discover -s m13 -p test_fixture.py -k test_completed_withhold_rejected_and_replay_uses_no_services; fi",
+      "assert": {"exit": 0},
+      "hint": "Inspect the completed-decision replay tests."
+    }
+  ]
+}

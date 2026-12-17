@@ -1,0 +1,18 @@
+{
+  "checks": [
+    {
+      "id": "coordinator",
+      "describe": "Standalone coordinator tests use disposable state and fail closed.",
+      "run": "if [ -d labs/m13 ]; then python3 -m unittest discover -s labs/m13 -p test_fixture.py; else python3 -m unittest discover -s m13 -p test_fixture.py; fi",
+      "assert": {"exit": 0},
+      "hint": "Inspect the coordinator and standalone fixture tests."
+    },
+    {
+      "id": "managed-unit",
+      "describe": "Managed fixture, correlation, resources, runner and recovery unit tests.",
+      "run": "if [ -d labs/m13 ]; then python3 -m unittest discover -s labs/m13/managed -p 'test_*.py'; else python3 -m unittest discover -s m13/managed -p 'test_*.py'; fi",
+      "assert": {"exit": 0},
+      "hint": "Inspect the managed unit test failures."
+    }
+  ]
+}
