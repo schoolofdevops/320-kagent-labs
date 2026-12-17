@@ -1,0 +1,25 @@
+{
+  "checks": [
+    {
+      "id": "native-fixture-routing",
+      "describe": "The local fixture routes each review through its skill and guards the forbidden read.",
+      "run": "if [ -d labs/m11 ]; then python3 labs/m11/test_fixture.py; else python3 m11/test_fixture.py; fi",
+      "assert": {"exit": 0},
+      "hint": "Run the fixture tests and inspect the review tool sequence."
+    },
+    {
+      "id": "native-runner",
+      "describe": "The runner checks skill identity, tool results and context markers.",
+      "run": "if [ -d labs/m11 ]; then python3 labs/m11/test_runner.py; else python3 m11/test_runner.py; fi",
+      "assert": {"exit": 0},
+      "hint": "Run the runner tests and inspect the reported assertion."
+    },
+    {
+      "id": "native-container",
+      "describe": "The container fixture runs without network access and enforces file permissions.",
+      "run": "if [ -d labs/m11 ]; then python3 labs/m11/test_container.py; else python3 m11/test_container.py; fi",
+      "assert": {"exit": 0},
+      "hint": "Check Docker availability and run the container fixture tests."
+    }
+  ]
+}

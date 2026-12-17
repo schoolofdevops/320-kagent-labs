@@ -1,0 +1,11 @@
+{
+  "checks": [
+    {
+      "id": "fresh-session-markers",
+      "describe": "A fresh Session must not contain the previous Session history marker.",
+      "run": "if [ -d labs/m11 ]; then python3 labs/m11/test_runner.py RunnerTests.test_fresh_context_transition_contract; else python3 m11/test_runner.py RunnerTests.test_fresh_context_transition_contract; fi",
+      "assert": {"exit": 0},
+      "hint": "Check that the current and workspace markers are compared independently from history."
+    }
+  ]
+}
