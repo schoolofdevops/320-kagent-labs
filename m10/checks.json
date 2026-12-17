@@ -1,0 +1,32 @@
+{
+  "checks": [
+    {
+      "id": "synthetic-gateway-fixture",
+      "describe": "A local proxy forwards to a synthetic receiver, and the receiver records credential validity as a boolean.",
+      "run": "if [ -d labs/m10 ]; then python3 labs/m10/test_gateway.py; else python3 m10/test_gateway.py; fi",
+      "assert": {"exit": 0},
+      "hint": "Run the gateway fixture tests and inspect the HTTP response and boolean evidence."
+    },
+    {
+      "id": "managed-resources",
+      "describe": "The managed fixture resources select a run-owned gateway, Secret and compatible harness.",
+      "run": "if [ -d labs/m10 ]; then python3 labs/m10/test_managed.py; else python3 m10/test_managed.py; fi",
+      "assert": {"exit": 0},
+      "hint": "Inspect the M10 managed resource definitions."
+    },
+    {
+      "id": "scoped-recovery",
+      "describe": "Recovery rejects foreign cluster, Session and Agent identities.",
+      "run": "if [ -d labs/m10 ]; then python3 labs/m10/test_recover.py; else python3 m10/test_recover.py; fi",
+      "assert": {"exit": 0},
+      "hint": "Inspect the identity checks in recover.py."
+    },
+    {
+      "id": "gateway-control-evidence",
+      "describe": "A refusal needs gateway receipt and no additional destination arrival.",
+      "run": "if [ -d labs/m10 ]; then python3 labs/m10/test_controls.py; else python3 m10/test_controls.py; fi",
+      "assert": {"exit": 0},
+      "hint": "Inspect the evidence comparison in controls.py."
+    }
+  ]
+}

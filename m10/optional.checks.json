@@ -1,0 +1,11 @@
+{
+  "checks": [
+    {
+      "id": "rotation-fixture",
+      "describe": "A local synthetic receiver rejects the retired key and accepts the new one.",
+      "run": "if [ -d labs/m10 ]; then python3 labs/m10/test_rotate.py; else python3 m10/test_rotate.py; fi",
+      "assert": {"exit": 0},
+      "hint": "Run the local synthetic rotation fixture."
+    }
+  ]
+}
