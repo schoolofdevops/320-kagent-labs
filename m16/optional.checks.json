@@ -1,0 +1,11 @@
+{
+  "checks": [
+    {
+      "id": "worker-observations",
+      "describe": "Inspect the separately authored larger-cluster worker observations for readiness, scheduling failure, node loss and recovery.",
+      "run": "python3 -c 'import pathlib, sys; root = pathlib.Path(\"labs/m16\") if pathlib.Path(\"labs/m16\").is_dir() else pathlib.Path(\"m16\"); path = root / \"worker-observations.txt\"; text = path.read_text() if path.is_file() else \"\"; required = (\"Ready\", \"Insufficient cpu\", \"NotReady\", \"recovery\"); missing = [item for item in required if item.casefold() not in text.casefold()]; print(f\"{path}: \" + (\"missing \" + \", \".join(missing) if missing else \"all required snippets present\")); sys.exit(bool(missing))'",
+      "assert": {"exit": 0},
+      "hint": "Provide the actual m16/worker-observations.txt evidence with Ready, Insufficient cpu, NotReady and recovery observations."
+    }
+  ]
+}

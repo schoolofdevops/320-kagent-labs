@@ -1,0 +1,128 @@
+M16 optional observation — two-node synthetic Kubernetes run
+2026-12-18; kind v0.33.0; Kubernetes v1.35.0; one control plane and
+one worker. These are excerpts from one run. Private kubeconfig paths
+are replaced with $KUBECONFIG and internal IP columns are omitted.
+Node and Pod names and displayed ages are from the run.
+
+This uses idle pause containers and CPU requests. It demonstrates
+scheduler reservation pressure, not actual CPU saturation, task queue
+latency, throughput, kagent behavior, or production capacity.
+Elapsed times are runner wall-clock observations, not benchmarks.
+
+Before the workload:
+$ kubectl --kubeconfig "$KUBECONFIG" get nodes -o wide
+NAME                                 STATUS   ROLES           AGE   VERSION
+m16-reserve-423605e4-control-plane   Ready    control-plane   39s   v1.35.0
+m16-reserve-423605e4-worker          Ready    <none>          27s   v1.35.0
+
+The worker had 4 CPUs allocatable; system Pods requested 100m.
+Two Deployment replicas each requested 2500m. The control plane
+retained its default taint.
+
+Reservation pressure, sample 1 (79.5s after runner start):
+$ kubectl --kubeconfig "$KUBECONFIG" get pods -l app=m16-reserve -o wide
+NAME                          READY   STATUS    RESTARTS   AGE   NODE
+m16-reserve-95cc8cd6d-6h97l   1/1     Running   0          17s   m16-reserve-423605e4-worker
+m16-reserve-95cc8cd6d-96dq6   0/1     Pending   0          17s   <none>
+
+$ kubectl --kubeconfig "$KUBECONFIG" get events --field-selector reason=FailedScheduling --sort-by=.lastTimestamp
+LAST SEEN   TYPE      REASON             OBJECT                            MESSAGE
+19s         Warning   FailedScheduling   pod/m16-reserve-95cc8cd6d-96dq6   0/2 nodes are available: 1 Insufficient cpu, 1 node(s) had untolerated taint(s). no new claims to deallocate, preemption: 0/2 nodes are available: 1 No preemption victims found for incoming pod, 1 Preemption is not helpful for scheduling.
+
+Reservation pressure, sample 2 (96.5s after runner start):
+$ kubectl --kubeconfig "$KUBECONFIG" get pods -l app=m16-reserve -o wide
+NAME                          READY   STATUS    RESTARTS   AGE   NODE
+m16-reserve-95cc8cd6d-6h97l   1/1     Running   0          34s   m16-reserve-423605e4-worker
+m16-reserve-95cc8cd6d-96dq6   0/1     Pending   0          34s   <none>
+
+The worker container was checked for the temporary cluster and worker
+labels immediately before stopping it:
+$ docker stop --time 10 m16-reserve-423605e4-worker
+Flag --time has been deprecated, use --timeout instead
+m16-reserve-423605e4-worker
+exit=0 duration=2.4s
+
+The node Ready condition was initially True and later became Unknown:
+$ kubectl --kubeconfig "$KUBECONFIG" get node m16-reserve-423605e4-worker -o 'jsonpath={.status.conditions[?(@.type=="Ready")].status}'
+Unknown
+
+Worker stopped, sample 1 (159.4s after runner start):
+$ kubectl --kubeconfig "$KUBECONFIG" get nodes -o wide
+NAME                                 STATUS     ROLES           AGE     VERSION
+m16-reserve-423605e4-control-plane   Ready      control-plane   2m17s   v1.35.0
+m16-reserve-423605e4-worker          NotReady   <none>          2m5s    v1.35.0
+
+$ kubectl --kubeconfig "$KUBECONFIG" get pods -l app=m16-reserve -o wide
+NAME                          READY   STATUS    RESTARTS   AGE   NODE
+m16-reserve-95cc8cd6d-6h97l   1/1     Running   0          97s   m16-reserve-423605e4-worker
+m16-reserve-95cc8cd6d-96dq6   0/1     Pending   0          97s   <none>
+
+$ kubectl --kubeconfig "$KUBECONFIG" get events --field-selector reason=FailedScheduling --sort-by=.lastTimestamp
+LAST SEEN   TYPE      REASON             OBJECT                            MESSAGE
+7s          Warning   FailedScheduling   pod/m16-reserve-95cc8cd6d-96dq6   0/2 nodes are available: 1 Insufficient cpu, 1 node(s) had untolerated taint(s). no new claims to deallocate, preemption: 0/2 nodes are available: 1 No preemption victims found for incoming pod, 1 Preemption is not helpful for scheduling.
+7s          Warning   FailedScheduling   pod/m16-reserve-95cc8cd6d-96dq6   0/2 nodes are available: 2 node(s) had untolerated taint(s). no new claims to deallocate, preemption: 0/2 nodes are available: 2 Preemption is not helpful for scheduling.
+
+Worker stopped, sample 2 (176.1s after runner start):
+$ kubectl --kubeconfig "$KUBECONFIG" get nodes -o wide
+NAME                                 STATUS     ROLES           AGE     VERSION
+m16-reserve-423605e4-control-plane   Ready      control-plane   2m35s   v1.35.0
+m16-reserve-423605e4-worker          NotReady   <none>          2m23s   v1.35.0
+
+$ kubectl --kubeconfig "$KUBECONFIG" get pods -l app=m16-reserve -o wide
+NAME                          READY   STATUS    RESTARTS   AGE    NODE
+m16-reserve-95cc8cd6d-6h97l   1/1     Running   0          114s   m16-reserve-423605e4-worker
+m16-reserve-95cc8cd6d-96dq6   0/1     Pending   0          114s   <none>
+
+The reported Running/Ready Pod state above is stale while its node is
+unreachable; it does not prove the stopped container was running.
+
+The same verified worker was started again:
+$ docker start m16-reserve-423605e4-worker
+m16-reserve-423605e4-worker
+exit=0 duration=2.4s
+
+$ kubectl --kubeconfig "$KUBECONFIG" wait --for=condition=Ready node/m16-reserve-423605e4-worker --timeout=180s
+node/m16-reserve-423605e4-worker condition met
+exit=0 duration=2.5s
+
+Before reducing the requests, the worker was Ready:
+$ kubectl --kubeconfig "$KUBECONFIG" get pods -l app=m16-reserve -o wide
+NAME                          READY   STATUS    RESTARTS     AGE    NODE
+m16-reserve-95cc8cd6d-6h97l   1/1     Running   1 (7s ago)   2m9s   m16-reserve-423605e4-worker
+m16-reserve-95cc8cd6d-96dq6   0/1     Pending   0            2m9s   <none>
+
+$ kubectl --kubeconfig "$KUBECONFIG" get events --field-selector reason=FailedScheduling --sort-by=.lastTimestamp
+LAST SEEN   TYPE      REASON             OBJECT                            MESSAGE
+39s         Warning   FailedScheduling   pod/m16-reserve-95cc8cd6d-96dq6   0/2 nodes are available: 2 node(s) had untolerated taint(s). no new claims to deallocate, preemption: 0/2 nodes are available: 2 Preemption is not helpful for scheduling.
+4s          Warning   FailedScheduling   pod/m16-reserve-95cc8cd6d-96dq6   0/2 nodes are available: 1 Insufficient cpu, 1 node(s) had untolerated taint(s). no new claims to deallocate, preemption: 0/2 nodes are available: 1 No preemption victims found for incoming pod, 1 Preemption is not helpful for scheduling.
+
+$ kubectl --kubeconfig "$KUBECONFIG" set resources deployment/m16-reserve --containers=idle --requests=cpu=100m
+deployment.apps/m16-reserve resource requirements updated
+exit=0 duration=2.5s
+
+$ kubectl --kubeconfig "$KUBECONFIG" rollout status deployment/m16-reserve --timeout=180s
+Waiting for deployment "m16-reserve" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "m16-reserve" rollout to finish: 1 old replicas are pending termination...
+deployment "m16-reserve" successfully rolled out
+exit=0 duration=2.3s
+
+Recovery sample 1 (202.9s after runner start):
+$ kubectl --kubeconfig "$KUBECONFIG" get pods -l app=m16-reserve -o wide
+NAME                           READY   STATUS    RESTARTS   AGE   NODE
+m16-reserve-6bf7c895db-qxlsm   1/1     Running   0          7s    m16-reserve-423605e4-worker
+m16-reserve-6bf7c895db-v47td   1/1     Running   0          5s    m16-reserve-423605e4-worker
+
+Recovery sample 2 (219.9s after runner start):
+$ kubectl --kubeconfig "$KUBECONFIG" get pods -l app=m16-reserve -o wide
+NAME                           READY   STATUS    RESTARTS   AGE   NODE
+m16-reserve-6bf7c895db-qxlsm   1/1     Running   0          24s   m16-reserve-423605e4-worker
+m16-reserve-6bf7c895db-v47td   1/1     Running   0          22s   m16-reserve-423605e4-worker
+
+$ kubectl --kubeconfig "$KUBECONFIG" get deployment m16-reserve
+NAME          READY   UP-TO-DATE   AVAILABLE   AGE
+m16-reserve   2/2     2            2           2m42s
+
+After identity checks, only the temporary cluster was deleted. A
+label-filtered Docker container check was empty; kind listed the standing
+cluster and its node reported Ready. This node check alone does not prove
+the health of every application or controller.
