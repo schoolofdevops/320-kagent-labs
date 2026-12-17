@@ -1,0 +1,11 @@
+{
+  "checks": [
+    {
+      "id": "export-rejection",
+      "describe": "Run the collector mixed-batch rejection and runner correlation tests offline.",
+      "run": "python3 -c 'import pathlib, sys, unittest; root = pathlib.Path(\"labs/m15\") if pathlib.Path(\"labs/m15\").is_dir() else pathlib.Path(\"m15\"); sys.path.insert(0, str(root.resolve())); targets = ((\"test_collector.py\", \"test_rejection_marker_before_during_after_and_invalid_inputs\"), (\"test_run.py\", \"test_rejection_gate_requires_503_task_and_trace_in_same_event\")); loaders = [unittest.TestLoader() for target in targets]; [setattr(loader, \"testNamePatterns\", [\"*\" + target[1]]) for loader, target in zip(loaders, targets)]; suites = [loader.discover(str(root), pattern=target[0]) for loader, target in zip(loaders, targets)]; counts = [suite.countTestCases() for suite in suites]; print(\"\\n\".join(f\"{target[0]} {target[1]}: {count} tests\" for target, count in zip(targets, counts)), flush=True); sys.exit(1 if not all(counts) else not unittest.TextTestRunner(verbosity=2).run(unittest.TestSuite(suites)).wasSuccessful())'",
+      "assert": {"exit": 0},
+      "hint": "Install labs/m15/requirements.txt and inspect the collector rejection and runner correlation tests."
+    }
+  ]
+}
