@@ -1,0 +1,41 @@
+M16 historical two-node synthetic Kubernetes observation
+This is separate from the M16 local load test and the current Payments review.
+The kind cluster m16-reserve-423605e4 had one control plane and one worker.
+Idle pause containers and CPU requests test scheduling reservations, not
+measured CPU saturation, task throughput, kagent behavior or production capacity.
+
+The worker had 4 CPUs allocatable; system Pods requested 100m.
+Two Deployment replicas each requested 2500m. The control plane
+retained its default taint.
+
+Reservation pressure, sample 1 (79.5s after runner start):
+$ kubectl --kubeconfig "$KUBECONFIG" get pods -l app=m16-reserve -o wide
+NAME                          READY   STATUS    RESTARTS   AGE   NODE
+m16-reserve-95cc8cd6d-6h97l   1/1     Running   0          17s   m16-reserve-423605e4-worker
+m16-reserve-95cc8cd6d-96dq6   0/1     Pending   0          17s   <none>
+
+$ kubectl --kubeconfig "$KUBECONFIG" get events --field-selector reason=FailedScheduling --sort-by=.lastTimestamp
+LAST SEEN   TYPE      REASON             OBJECT                            MESSAGE
+19s         Warning   FailedScheduling   pod/m16-reserve-95cc8cd6d-96dq6   0/2 nodes are available: 1 Insufficient cpu, 1 node(s) had untolerated taint(s). no new claims to deallocate, preemption: 0/2 nodes are available: 1 No preemption victims found for incoming pod, 1 Preemption is not helpful for scheduling.
+
+The verified worker container was stopped; its Ready condition became Unknown.
+Worker stopped, sample 1 (159.4s after runner start):
+$ kubectl --kubeconfig "$KUBECONFIG" get nodes -o wide
+NAME                                 STATUS     ROLES           AGE     VERSION
+m16-reserve-423605e4-control-plane   Ready      control-plane   2m17s   v1.35.0
+m16-reserve-423605e4-worker          NotReady   <none>          2m5s    v1.35.0
+
+The control plane still showed the formerly running Pod as Running while
+the worker was unreachable. That stale state does not prove execution.
+The same worker was started and became Ready. The second Pod remained
+Pending due to CPU reservations until requests were reduced to 100m each.
+
+Recovery sample 1 (202.9s after runner start):
+$ kubectl --kubeconfig "$KUBECONFIG" get pods -l app=m16-reserve -o wide
+NAME                           READY   STATUS    RESTARTS   AGE   NODE
+m16-reserve-6bf7c895db-qxlsm   1/1     Running   0          7s    m16-reserve-423605e4-worker
+m16-reserve-6bf7c895db-v47td   1/1     Running   0          5s    m16-reserve-423605e4-worker
+
+$ kubectl --kubeconfig "$KUBECONFIG" get deployment m16-reserve
+NAME          READY   UP-TO-DATE   AVAILABLE   AGE
+m16-reserve   2/2     2            2           2m42s

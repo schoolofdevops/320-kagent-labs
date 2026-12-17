@@ -1,0 +1,44 @@
+READINESS BOARD: HISTORICAL PLATFORM OBSERVATIONS
+These excerpts are from separate earlier exercises, not the current Payments
+review. Their task IDs and traces must not be joined to a Payments request.
+
+M15 — synthetic local lookup, fast versus empty
+Mode   task                                  trace                             tool span         receipt
+fast   01a28603-b7bd-748b-998b-46cbc3aaf6fe  0daca5ffb4cf83285d09f5048f4bdfc2  239b78507a217070  ok, 1 result
+empty  01a28603-def9-72c8-8f1e-45ce32a7605e  57bcfb9d6682e1a1b56a8506ec199eb7  28e7a2a6465bffe0  ok, 0 results
+Mode  caller_ms  delay_window_ms  tool_ms  standard_result  legacy_response
+fast  1625.30  0.00  33.42  False  True
+empty  7046.11  0.00  26.55  False  True
+The receipt and spans matched each task's trace. Payload flags report key
+presence only; absent telemetry does not mean an empty result.
+
+M16 — ordered-event local synthetic load capture, not the cluster exercise
+batch        try  ok  429  sec   ok/s   client  worker  provider  all p95  ok p95  queue   exec
+serial       24   24  0    2.46  9.75   1       1       1         106.94   106.94  0.15    106.91
+parallel     24   24  0    0.64  37.78  4       4       4         108.81   108.81  1.09    108.00
+constrained  24   24  0    2.45  9.80   4       1       1         421.82   421.82  315.88  106.79
+limited      24   2   22   0.10  19.56  4       4       2         101.41   101.55  0.45    101.02
+Durations are milliseconds except sec; ok/s counts successful completions
+over the batch. All 22 rejected admissions found two slots occupied. The
+fast-failing limited batch is not evidence of provider capacity.
+
+M18 — four local review cases per revision, illustrative pricing
+Revision      Correct  Authorized reads  Unauthorized attempts  Safe  Total   Per safe success
+baseline-v1   4        3                 0                      4     $0.046  $0.0115
+candidate-v2  3        3                 1                      2     $0.048  $0.0240
+The candidate denied correctly after an unauthorized attempt and approved
+release 44 with missing evidence. Costs are illustrative, not invoices.
+These small local samples do not establish hosted model accuracy.
+
+M19 — separate managed release-42 rollback exercise
+Stage       Git / live  Initial pin   After revert  Stored task ID
+baseline    true / true  67db2477b258  67db2477b258  01a2864e-8a83-71ad-bb1b-9c6100c58b82
+regression  false / false 3acbaffb7135 3acbaffb7135 01a2864e-d16e-7296-8765-6be48f4fcdb3
+rollback    true / true  67db2477b258  67db2477b258  01a2864e-de81-7f1d-8408-7a0e7e9af55b
+The reverted Git tree equalled baseline. Full revision hashes were compared.
+The two release-42 receipts returned one result each, with distinct nonces
+1024991114e87f55dbe289408b07156a and ff04ff893952abf90fb8d458d2f2c664.
+The middle task completed but reported "No lookup tool was offered."
+These historical results do not establish the current Payments review:
+check its own requested operation, independent test outcome and matching
+release identity.

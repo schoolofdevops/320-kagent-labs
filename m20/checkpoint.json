@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "teams": {
+    "checkout": {
+      "repo": "checkout",
+      "tool": "checkout-tool",
+      "release": "checkout-42"
+    }
+  }
+}
