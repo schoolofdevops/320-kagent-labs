@@ -1,0 +1,11 @@
+{
+  "checks": [
+    {
+      "id": "waiting-unit",
+      "describe": "Run the offline waiting-task checkpoint tests.",
+      "run": "python3 -c 'import pathlib, sys, unittest; root = pathlib.Path(\"labs/m14\") if pathlib.Path(\"labs/m14\").is_dir() else pathlib.Path(\"m14\"); sys.path.insert(0, str(root.resolve())); suite = unittest.defaultTestLoader.discover(str(root), pattern=\"test_waiting.py\"); count = suite.countTestCases(); print(f\"test_waiting.py: {count} tests\", flush=True); sys.exit(1 if not count else not unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful())'",
+      "assert": {"exit": 0},
+      "hint": "Ensure test_waiting.py exists and contains tests, then inspect the offline test failures."
+    }
+  ]
+}

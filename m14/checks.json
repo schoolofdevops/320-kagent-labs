@@ -1,0 +1,18 @@
+{
+  "checks": [
+    {
+      "id": "core-unit",
+      "describe": "Run each offline control, external write, run, verification, boundary and recovery test suite.",
+      "run": "python3 -c 'import pathlib, sys, unittest; root = pathlib.Path(\"labs/m14\") if pathlib.Path(\"labs/m14\").is_dir() else pathlib.Path(\"m14\"); names = (\"test_control.py\", \"test_external.py\", \"test_run.py\", \"test_verify.py\", \"test_boundary.py\", \"test_recover.py\", \"test_correlation.py\", \"test_resume_boundary.py\"); sys.path.insert(0, str(root.resolve())); suites = [unittest.defaultTestLoader.discover(str(root), pattern=name) for name in names]; counts = [suite.countTestCases() for suite in suites]; print(\"\\n\".join(f\"{name}: {count} tests\" for name, count in zip(names, counts)), flush=True); sys.exit(1 if not all(counts) else not unittest.TextTestRunner(verbosity=2).run(unittest.TestSuite(suites)).wasSuccessful())'",
+      "assert": {"exit": 0},
+      "hint": "Ensure every core test file exists and contains tests, then inspect the offline test failures."
+    },
+    {
+      "id": "workload-unit",
+      "describe": "Run the offline workload fixture and runtime test suites.",
+      "run": "python3 -c 'import pathlib, sys, unittest; root = pathlib.Path(\"labs/m14\") if pathlib.Path(\"labs/m14\").is_dir() else pathlib.Path(\"m14\"); path = root / \"workload\"; names = (\"test_fixture.py\", \"test_runtime.py\"); sys.path.insert(0, str(path.resolve())); suites = [unittest.defaultTestLoader.discover(str(path), pattern=name) for name in names]; counts = [suite.countTestCases() for suite in suites]; print(\"\\n\".join(f\"{name}: {count} tests\" for name, count in zip(names, counts)), flush=True); sys.exit(1 if not all(counts) else not unittest.TextTestRunner(verbosity=2).run(unittest.TestSuite(suites)).wasSuccessful())'",
+      "assert": {"exit": 0},
+      "hint": "Ensure both workload test files exist and contain tests, then inspect the offline test failures."
+    }
+  ]
+}
