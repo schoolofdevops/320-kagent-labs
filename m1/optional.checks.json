@@ -3,7 +3,7 @@
     {
       "id": "shared-release-request",
       "describe": "The lesson and optional exercise use the same anchor request.",
-      "run": "grep -Fq 'Review checkout-42 for checkout. Report the test result and its source.' site/docs/m1-introduction/lesson.md && grep -Fq 'Review checkout-42 for checkout. Report the test result and its source.' site/docs/m1-introduction/lab.md",
+      "run": "grep -Fq 'Check whether a build passed its tests. Cite the source.' site/docs/m1-introduction/lesson.md && grep -Fq 'Check whether a build passed its tests. Cite the source.' site/docs/m1-introduction/lab.md",
       "assert": { "exit": 0 },
       "hint": "Run from the course source root. Keep the target, release ID, and requested evidence consistent across the lesson and exercise."
     },
