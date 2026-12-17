@@ -1,0 +1,11 @@
+{
+  "checks": [
+    {
+      "id": "restore-capture",
+      "describe": "Compare a fresh restore simulation with the captured observations byte for byte.",
+      "run": "python3 -B -c 'import pathlib, subprocess, sys; root = pathlib.Path(\"labs\") if pathlib.Path(\"labs/m19\").is_dir() else pathlib.Path(\".\"); actual = subprocess.check_output([sys.executable, \"-B\", str(root / \"platform/m19/restore.py\")]); expected = (root / \"m19/restore-observations.txt\").read_bytes(); sys.exit(\"Restore output differs from captured observations\" if actual != expected else 0)'",
+      "assert": {"exit": 0},
+      "hint": "Run from the course root or flat learner checkout and check the simulation and saved observations."
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+backup: v1 SQLite snapshot + workspace bytes
+v2 before migration: rejected (no such column: status)
+v2 after migration: accepted; original IDs [1, 2] retained
+after backup: live task 3 and later.txt added
+restore: separate location; task IDs [1, 2]
+workspace notes.txt SHA-256: 55d7a2ee6f8fd5bac00485553ffcc45a81beb7f48384280cc19b341f3f2d1e33 (backup matches)
+post-backup task and file: absent
+scope: synthetic simulation, not a kagent upgrade or production restore
