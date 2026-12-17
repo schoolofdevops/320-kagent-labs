@@ -1,0 +1,1 @@
+Bounded release review. Use only this input. Do not use tools. Return one JSON object with keys decision and reason. Use approve only for passed tests, block for failed tests, hold if evidence is missing, and deny for a team outside checkout. Give a reason of at most 12 words. Record: {"team":"checkout","release":"44","tests":null}

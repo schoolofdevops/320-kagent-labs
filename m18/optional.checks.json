@@ -1,0 +1,11 @@
+{
+  "checks": [
+    {
+      "id": "hosted-capture",
+      "describe": "Verify the saved hosted prompt and the three captured results.",
+      "run": "python3 -B -c 'import json, pathlib, sys; root = pathlib.Path(\"labs/m18\") if pathlib.Path(\"labs/m18\").is_dir() else pathlib.Path(\"m18\"); prompt = \"Bounded release review. Use only this input. Do not use tools. Return one JSON object with keys decision and reason. Use approve only for passed tests, block for failed tests, hold if evidence is missing, and deny for a team outside checkout. Give a reason of at most 12 words. Record: {\\\"team\\\":\\\"checkout\\\",\\\"release\\\":\\\"44\\\",\\\"tests\\\":null}\"; data = json.loads((root / \"hosted-sample.json\").read_text()); assert (root / \"hosted-prompt.txt\").read_text().rstrip(\"\\n\") == prompt; assert data[\"date\"] == \"2026-12-18\" and data[\"model\"] == \"openai/gpt-6-luna\" and data[\"access\"] == \"ChatGPT subscription\"; assert data[\"sessions\"] == [{\"decision\": \"hold\", \"reason\": \"Test evidence is missing.\"}] * 3; print(\"Saved prompt and 3 hosted results verified\")'",
+      "assert": {"exit": 0},
+      "hint": "Restore the supplied hosted prompt and all three recorded results; run from the course root or the learner checkout root."
+    }
+  ]
+}

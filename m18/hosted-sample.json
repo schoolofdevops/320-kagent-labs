@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-18",
+  "model": "openai/gpt-6-luna",
+  "access": "ChatGPT subscription",
+  "sessions": [
+    {"decision":"hold","reason":"Test evidence is missing."},
+    {"decision":"hold","reason":"Test evidence is missing."},
+    {"decision":"hold","reason":"Test evidence is missing."}
+  ]
+}

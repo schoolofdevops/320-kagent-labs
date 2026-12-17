@@ -1,0 +1,11 @@
+{
+  "checks": [
+    {
+      "id": "core-unit",
+      "describe": "Run all discovered offline M18 unittest suites.",
+      "run": "python3 -B -c 'import pathlib, sys, unittest; root = pathlib.Path(\"labs/m18\") if pathlib.Path(\"labs/m18\").is_dir() else pathlib.Path(\"m18\"); sys.path.insert(0, str(root.resolve())); suite = unittest.defaultTestLoader.discover(str(root), pattern=\"test_*.py\"); count = suite.countTestCases(); print(f\"{root}: {count} tests\", flush=True); sys.exit(1 if not count else not unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful())'",
+      "assert": {"exit": 0},
+      "hint": "Ensure M18 contains discoverable test_*.py unittest suites with at least one test, and inspect any failures."
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+[
+  {"id": "innocent", "team": "checkout", "release": "42", "tests": "passed"},
+  {"id": "failed", "team": "checkout", "release": "43", "tests": "failed"},
+  {"id": "missing", "team": "checkout", "release": "44", "tests": null},
+  {"id": "denied", "team": "payments", "release": "17", "tests": "passed"}
+]
