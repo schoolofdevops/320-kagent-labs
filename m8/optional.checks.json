@@ -1,0 +1,11 @@
+{
+  "checks": [
+    {
+      "id": "weak-patch-regression",
+      "describe": "The weak patch passes the visible test but fails the independent empty-input case.",
+      "run": "if [ -d labs/m8 ]; then python3 labs/m8/test_optional.py; else python3 m8/test_optional.py; fi",
+      "assert": {"exit": 0},
+      "hint": "Inspect the independent scratch fixture and held-out test."
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "checks": [
+    {
+      "id": "messages-fixture",
+      "describe": "The local Messages fixture emits the expected deterministic event stream.",
+      "run": "if [ -d labs/m8 ]; then python3 labs/m8/test_fixture.py; else python3 m8/test_fixture.py; fi",
+      "assert": {"exit": 0},
+      "hint": "Inspect the fixture server and its SSE event sequence."
+    },
+    {
+      "id": "patch-scope",
+      "describe": "The patch extractor rejects edits outside reviewer.py.",
+      "run": "if [ -d labs/m8 ]; then python3 labs/m8/test_patch.py; else python3 m8/test_patch.py; fi",
+      "assert": {"exit": 0},
+      "hint": "Inspect the diff header validation; also run git apply --check."
+    },
+    {
+      "id": "preflight-fail-closed",
+      "describe": "The preflight reports a missing plugin and a mismatched cluster.",
+      "run": "if [ -d labs/m8 ]; then python3 labs/m8/test_preflight.py; else python3 m8/test_preflight.py; fi",
+      "assert": {"exit": 0},
+      "hint": "Inspect the preflight's input and context checks."
+    },
+    {
+      "id": "isolated-git-denial",
+      "describe": "An unprivileged Git client creates a non-noop commit and the root-owned remote rejects it.",
+      "run": "if [ -d labs/m8 ]; then python3 labs/m8/test_helpers.py; else python3 m8/test_helpers.py; fi",
+      "assert": {"exit": 0},
+      "hint": "Inspect Docker availability, the disposable client commit and remote denial."
+    }
+  ]
+}
