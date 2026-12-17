@@ -1,0 +1,32 @@
+{
+  "checks": [
+    {
+      "id": "template-and-owner",
+      "describe": "The template was ready, retry returned the same Sandbox, and the other identity was not found.",
+      "run": "jq -e 'any(.status.conditions[]; .type==\"Ready\" and .status==\"True\") and any(.status.conditions[]; .type==\"EgressPoliciesApplied\" and .status==\"True\")' \"$AGENTHUB_EVIDENCE_DIR/template.json\" && jq -es '.[0].id != null and .[0].id == .[1].id' \"$AGENTHUB_EVIDENCE_DIR/create.json\" \"$AGENTHUB_EVIDENCE_DIR/retry.json\" && grep -q NotFound \"$AGENTHUB_EVIDENCE_DIR/other.txt\"",
+      "assert": { "exit": 0 },
+      "hint": "Inspect template conditions, both create responses and the other-identity response."
+    },
+    {
+      "id": "egress-observation",
+      "describe": "Both controls answered, the granted request succeeded, and the sibling request failed at DNS.",
+      "run": "grep -q 'm6-allowed 200' \"$AGENTHUB_EVIDENCE_DIR/control.txt\" && grep -q 'm6-sibling 200' \"$AGENTHUB_EVIDENCE_DIR/control.txt\" && jq -s -e 'any(.[]; .event==\"output\" and (.data|@base64d|contains(\"ALLOWED 200\"))) and any(.[]; .event==\"finished\" and .exit_code==0)' \"$AGENTHUB_EVIDENCE_DIR/allowed.jsonl\" && jq -s -e 'any(.[]; .event==\"output\" and (.data|@base64d|contains(\"Name does not resolve\"))) and any(.[]; .event==\"finished\" and .exit_code==1)' \"$AGENTHUB_EVIDENCE_DIR/sibling.jsonl\"",
+      "assert": { "exit": 0 },
+      "hint": "Decode the JSON event output and distinguish DNS failure from gateway denial."
+    },
+    {
+      "id": "process-and-files",
+      "describe": "The process was running before suspend, its old handle was missing after resume, and the workspace marker survived.",
+      "run": "jq -e '.state == \"PROCESS_STATE_RUNNING\"' \"$AGENTHUB_EVIDENCE_DIR/process-before.json\" && grep -q 'code = NotFound' \"$AGENTHUB_EVIDENCE_DIR/process-after.txt\" && jq -es '.[0].id == .[1].id and .[1].id == .[2].id and .[1].state == \"RUNTIME_STATE_SUSPENDED\" and .[2].state == \"RUNTIME_STATE_READY\"' \"$AGENTHUB_EVIDENCE_DIR/create.json\" \"$AGENTHUB_EVIDENCE_DIR/suspend.json\" \"$AGENTHUB_EVIDENCE_DIR/resume.json\" && jq -s -e 'any(.[]; .event==\"output\" and (.data|@base64d|contains(\"DURABLE kept\\nTEMP_EXISTS False\"))) and any(.[]; .event==\"finished\" and .exit_code==0)' \"$AGENTHUB_EVIDENCE_DIR/files.jsonl\"",
+      "assert": { "exit": 0 },
+      "hint": "Compare the process before and after resume and decode the file observation."
+    },
+    {
+      "id": "restore",
+      "describe": "The Sandbox was deleted and the original controller ConfigMap data restored.",
+      "run": "jq -es '.[0].id == .[1].id and .[1].state == \"RUNTIME_STATE_DELETED\"' \"$AGENTHUB_EVIDENCE_DIR/create.json\" \"$AGENTHUB_EVIDENCE_DIR/deleted.json\" && jq -e --slurpfile original \"$AGENTHUB_EVIDENCE_DIR/original.json\" '.data == $original[0].data' \"$AGENTHUB_EVIDENCE_DIR/restored.json\" && jq -e '.old_uid != .new.uid and (.new.name|length>0)' \"$AGENTHUB_EVIDENCE_DIR/controller-replacement.json\" && grep -Fxq 'all five M6 fixture names absent' \"$AGENTHUB_EVIDENCE_DIR/absence.txt\"",
+      "assert": { "exit": 0 },
+      "hint": "Check cleanup output and compare the full saved and restored ConfigMap data."
+    }
+  ]
+}

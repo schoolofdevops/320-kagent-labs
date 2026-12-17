@@ -1,0 +1,65 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: m5-model-fixture
+  namespace: kagent
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: m5-model-fixture
+  template:
+    metadata:
+      labels:
+        app: m5-model-fixture
+    spec:
+      containers:
+        - name: fixture
+          image: python:3.12-alpine
+          command: ["python3", "/fixture/fixture.py"]
+          ports:
+            - containerPort: 11434
+          volumeMounts:
+            - name: fixture
+              mountPath: /fixture
+      volumes:
+        - name: fixture
+          configMap:
+            name: m5-model-fixture
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: m5-model-fixture
+  namespace: kagent
+spec:
+  selector:
+    app: m5-model-fixture
+  ports:
+    - port: 11434
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: ModelConfig
+metadata:
+  name: m5-model-fixture
+  namespace: kagent
+spec:
+  provider: Ollama
+  model: m5-fixture
+  ollama:
+    host: http://m5-model-fixture.kagent.svc.cluster.local:11434
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata:
+  name: m5-runtime
+  namespace: kagent
+spec:
+  harnessRef:
+    name: kagent-default
+  template:
+    inline:
+      description: Observe runtime execution using a deterministic fixture.
+      systemPrompt: Reply to the user.
+      modelConfig:
+        name: m5-model-fixture

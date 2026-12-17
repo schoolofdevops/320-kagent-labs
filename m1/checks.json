@@ -1,0 +1,11 @@
+{
+  "checks": [
+    {
+      "id": "no-required-lab",
+      "describe": "The lab page declares zero core minutes and contains no fenced command blocks.",
+      "run": "test -f site/docs/m1-introduction/lab.md && grep -Eq '^Time: 0 minutes of required practice\\. No required exercise; optional case about 10 minutes\\.$' site/docs/m1-introduction/lab.md && ! grep -Eq '^[[:space:]]*(```|~~~)' site/docs/m1-introduction/lab.md",
+      "assert": { "exit": 0 },
+      "hint": "Run from the course source root. M1 starts without a cluster or any terminal steps."
+    }
+  ]
+}

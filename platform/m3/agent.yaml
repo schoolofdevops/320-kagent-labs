@@ -1,0 +1,37 @@
+apiVersion: api.kagent.dev/v1alpha3
+kind: ModelConfig
+metadata:
+  name: checkout-sonnet
+  namespace: kagent
+spec:
+  provider: Anthropic
+  model: claude-sonnet-4-6
+  apiKeySecret: checkout-anthropic
+  apiKeySecretKey: ANTHROPIC_API_KEY
+  anthropic:
+    maxTokens: 192
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata:
+  name: checkout-reader
+  namespace: kagent
+spec:
+  harnessRef:
+    name: kagent-default
+  template:
+    inline:
+      description: Report the image configured on a synthetic Deployment.
+      systemPrompt: |
+        Make exactly one requested Deployment-read tool call. Do not retry,
+        guess, read a different resource or use a different tool.
+        On success reply only IMAGE=<the configured image>.
+        On any tool error reply only READ_FAILED.
+      modelConfig:
+        name: checkout-sonnet
+      tools:
+        - mcp:
+            server:
+              kind: RemoteMCPServer
+              name: kagent-tool-server
+            tools: [k8s_get_resource_yaml]

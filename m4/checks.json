@@ -1,0 +1,16 @@
+{
+  "checks": [
+    {
+      "id": "session-pin-survives-edit",
+      "describe": "The original Session keeps its revision and a fresh Session uses the new one.",
+      "run": "jq -es 'length == 3 and all(.[]; .session.preparedRevision != null) and .[0].session.preparedRevision == .[1].session.preparedRevision and .[1].session.preparedRevision != .[2].session.preparedRevision' \"$AGENTHUB_EVIDENCE_DIR/m4-first.json\" \"$AGENTHUB_EVIDENCE_DIR/m4-first-after.json\" \"$AGENTHUB_EVIDENCE_DIR/m4-second.json\"",
+      "assert": { "exit": 0 }
+    },
+    {
+      "id": "last-good-revision-survives-failure",
+      "describe": "A Session opened during the missing-pool failure pins the last good revision.",
+      "run": "jq -es 'length == 2 and all(.[]; .session.preparedRevision != null) and .[0].session.preparedRevision == .[1].session.preparedRevision' \"$AGENTHUB_EVIDENCE_DIR/m4-second.json\" \"$AGENTHUB_EVIDENCE_DIR/m4-during-failure.json\"",
+      "assert": { "exit": 0 }
+    }
+  ]
+}

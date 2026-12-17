@@ -1,0 +1,33 @@
+apiVersion: api.kagent.dev/v1alpha3
+kind: ModelConfig
+metadata:
+  name: revision-model
+  namespace: kagent
+spec:
+  provider: Ollama
+  model: llama3.2
+  ollama:
+    host: revision-model-not-running.kagent.svc.cluster.local:1
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: AgentTemplate
+metadata:
+  name: revision-reviewer
+  namespace: kagent
+spec:
+  description: Observe revision preparation without invoking a model.
+  systemPrompt: Include the report reference.
+  modelConfig:
+    name: revision-model
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata:
+  name: revision-reviewer
+  namespace: kagent
+spec:
+  template:
+    ref:
+      name: revision-reviewer
+  harnessRef:
+    name: kagent-default

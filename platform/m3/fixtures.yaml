@@ -1,0 +1,67 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: checkout
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: checkout
+  namespace: checkout
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app: checkout
+  template:
+    metadata:
+      labels:
+        app: checkout
+    spec:
+      containers:
+        - name: app
+          image: example.invalid/checkout:fixture
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: other
+  namespace: checkout
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app: other
+  template:
+    metadata:
+      labels:
+        app: other
+    spec:
+      containers:
+        - name: app
+          image: example.invalid/other:fixture
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: checkout-deployment-reader
+  namespace: checkout
+rules:
+  - apiGroups: [apps]
+    resources: [deployments]
+    resourceNames: [checkout]
+    verbs: [get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: checkout-deployment-reader
+  namespace: checkout
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: checkout-deployment-reader
+subjects:
+  - kind: ServiceAccount
+    name: kagent-tools
+    namespace: kagent

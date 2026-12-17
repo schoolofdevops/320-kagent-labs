@@ -1,0 +1,66 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: m6-http
+  namespace: kagent
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: m6-http
+  template:
+    metadata:
+      labels:
+        app: m6-http
+    spec:
+      containers:
+        - name: http
+          image: docker.io/library/python@sha256:cacea6413405af7efdaae645a67f890109dc8a3b5f138162491a2e56e87306a8
+          command: ["python3", "-m", "http.server", "8000", "--bind", "0.0.0.0"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: m6-allowed
+  namespace: kagent
+spec:
+  selector:
+    app: m6-http
+  ports:
+    - port: 8000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: m6-sibling
+  namespace: kagent
+spec:
+  selector:
+    app: m6-http
+  ports:
+    - port: 8000
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: EgressPolicy
+metadata:
+  name: m6-allow
+  namespace: kagent
+spec:
+  destinations:
+    - origin: http://m6-allowed.kagent.svc.cluster.local:8000
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: SandboxTemplate
+metadata:
+  name: m6-scratch
+  namespace: kagent
+spec:
+  workload:
+    image: docker.io/library/python@sha256:cacea6413405af7efdaae645a67f890109dc8a3b5f138162491a2e56e87306a8
+  substrate:
+    workerPoolRef:
+      name: kagent-default
+    snapshotPolicy:
+      location: s3://ate-snapshots/kagent/
+  egressPolicyRefs:
+    - name: m6-allow

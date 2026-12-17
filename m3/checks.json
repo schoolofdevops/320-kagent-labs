@@ -1,0 +1,16 @@
+{
+  "checks": [
+    {
+      "id": "mcp-discovered",
+      "describe": "The controller discovers the named Deployment reader.",
+      "run": "kubectl -n kagent get remotemcpserver kagent-tool-server -o json | jq -e '.status.discoveredTools | any(.name == \"k8s_get_resource_yaml\")'",
+      "assert": { "contains": "true" }
+    },
+    {
+      "id": "scope-denies-other-deployment",
+      "describe": "The tools Pod cannot read the existing second Deployment.",
+      "run": "kubectl -n checkout get deploy other -o name >/dev/null && kubectl -n kagent exec deploy/kagent-tools -c tools -- kubectl -n checkout get deploy other",
+      "assert": { "contains": "is forbidden: User \"system:serviceaccount:kagent:kagent-tools\"" }
+    }
+  ]
+}

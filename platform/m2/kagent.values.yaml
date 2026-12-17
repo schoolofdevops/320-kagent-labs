@@ -1,0 +1,15 @@
+global:
+  watchNamespaces: [kagent]
+kagent-tools:
+  tools:
+    enabledTools: [k8s]
+    args: [--read-only]
+    resources:
+      requests:
+        cpu: 10m
+  rbac:
+    create: false
+providers:
+  ollama:
+    config:
+      host: 127.0.0.1:1

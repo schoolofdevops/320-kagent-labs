@@ -1,0 +1,32 @@
+{
+  "checks": [
+    {
+      "id": "two-completed-tasks",
+      "describe": "Both runtime tasks completed and returned the deterministic fixture result.",
+      "run": "jq -es 'length == 2 and all(.[]; .task.status.state == \"TASK_STATE_COMPLETED\" and any(.task.artifacts[]?.parts[]?; .text == \"M5_FIXTURE_OK\"))' \"$AGENTHUB_EVIDENCE_DIR/m5-first.json\" \"$AGENTHUB_EVIDENCE_DIR/m5-second.json\"",
+      "assert": { "exit": 0 },
+      "hint": "Inspect both invocation responses before retrying a send."
+    },
+    {
+      "id": "new-task-same-session",
+      "describe": "The tasks have different IDs and retain the same Session context.",
+      "run": "jq -es 'length == 3 and .[0].session.id != null and .[1].task.id != .[2].task.id and .[1].task.contextId == .[0].session.id and .[2].task.contextId == .[0].session.id' \"$AGENTHUB_EVIDENCE_DIR/m5-session.json\" \"$AGENTHUB_EVIDENCE_DIR/m5-first.json\" \"$AGENTHUB_EVIDENCE_DIR/m5-second.json\"",
+      "assert": { "exit": 0 },
+      "hint": "Compare both task IDs and context IDs with the created Session."
+    },
+    {
+      "id": "actor-lifecycle",
+      "describe": "Both active observations and both idle observations refer to the same Actor and its worker is absent while suspended.",
+      "run": "jq -es 'length==6 and .[0].session.a2aAuthority != null and all(.[1:][]; (.uid|type==\"string\" and length>0)) and ([.[1:][] | .uid] | unique | length==1) and all(.[1:3][]; .name==($a|split(\".\")[0]) and .state==\"ACTOR_STATE_RUNNING\" and (.worker|type==\"string\" and length>0) and (.node|type==\"string\" and length>0)) and all(.[3:6][]; .name==($a|split(\".\")[0]) and .state==\"ACTOR_STATE_SUSPENDED\" and .worker==null)' --arg a \"$(jq -r .session.a2aAuthority \"$AGENTHUB_EVIDENCE_DIR/m5-session.json\")\" \"$AGENTHUB_EVIDENCE_DIR/m5-session.json\" \"$AGENTHUB_EVIDENCE_DIR/m5-active1.json\" \"$AGENTHUB_EVIDENCE_DIR/m5-active2.json\" \"$AGENTHUB_EVIDENCE_DIR/m5-idle1.json\" \"$AGENTHUB_EVIDENCE_DIR/m5-after-read.json\" \"$AGENTHUB_EVIDENCE_DIR/m5-idle2.json\"",
+      "assert": { "exit": 0 },
+      "hint": "Capture both assigned running states and the same Actor suspended before and after GetTask."
+    },
+    {
+      "id": "stored-task-and-negative",
+      "describe": "The independent read returns the exact task and Session; an unused task returns not found.",
+      "run": "jq -es '.[0].error==null and .[0].result.id==.[1].task.id and .[0].result.contextId==.[1].task.contextId and .[0].result.status.state==\"TASK_STATE_COMPLETED\" and any(.[0].result.artifacts[]?.parts[]?; .text==\"M5_FIXTURE_OK\") and .[2].error.code == -32001 and .[2].error.message==\"task not found\"' \"$AGENTHUB_EVIDENCE_DIR/m5-read.json\" \"$AGENTHUB_EVIDENCE_DIR/m5-first.json\" \"$AGENTHUB_EVIDENCE_DIR/m5-negative.json\"",
+      "assert": { "exit": 0 },
+      "hint": "Re-read the known task and retain the complete not-found response."
+    }
+  ]
+}

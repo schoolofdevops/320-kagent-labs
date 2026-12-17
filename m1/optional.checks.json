@@ -1,0 +1,18 @@
+{
+  "checks": [
+    {
+      "id": "shared-release-request",
+      "describe": "The lesson and optional exercise use the same anchor request.",
+      "run": "grep -Fq 'Review checkout-42 for checkout. Report the test result and its source.' site/docs/m1-introduction/lesson.md && grep -Fq 'Review checkout-42 for checkout. Report the test result and its source.' site/docs/m1-introduction/lab.md",
+      "assert": { "exit": 0 },
+      "hint": "Run from the course source root. Keep the target, release ID, and requested evidence consistent across the lesson and exercise."
+    },
+    {
+      "id": "decision-and-feedback",
+      "describe": "The offline exercise presents both changes and asks for commitment before its folded feedback.",
+      "run": "awk '/^### Change one requirement$/ { changed = NR } /you can open `checkout-42\\/test-report` yourself/ { source = NR } /have no verified copy/ { missing = NR } /Commit to your answers/ { commit = NR } /^<details>$/ { fold = NR } /^<summary>Compare your decisions<\\/summary>$/ { feedback = NR } END { exit !(changed && changed < source && source < missing && missing < commit && commit < fold && fold < feedback) }' site/docs/m1-introduction/lab.md",
+      "assert": { "exit": 0 },
+      "hint": "Keep the changed CI request, both checkout-42 report cases and the commitment prompt above the folded feedback."
+    }
+  ]
+}

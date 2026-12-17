@@ -1,0 +1,16 @@
+{
+  "checks": [
+    {
+      "id": "pinned-releases",
+      "describe": "All pinned kagent and Substrate releases are deployed.",
+      "run": "helm list -A -o json | jq -e '([.[] | select(.status == \"deployed\") | .chart]) as $charts | ([\"kagent-1.0.2\", \"kagent-crds-1.0.2\", \"substrate-1.0.0\", \"substrate-crds-1.0.0\", \"substrate-atelet-1.0.0\", \"substrate-podcert-1.0.0\"] - $charts) == []'",
+      "assert": { "contains": "true" }
+    },
+    {
+      "id": "worker-recovered",
+      "describe": "The default pool has one ready worker and the oversized resource override is removed.",
+      "run": "kubectl -n kagent get workerpool kagent-default -o json | jq -e '.status.readyReplicas == 1 and .spec.template.resources == null'",
+      "assert": { "contains": "true" }
+    }
+  ]
+}
