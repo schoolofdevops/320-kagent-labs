@@ -1,0 +1,11 @@
+{
+  "checks": [
+    {
+      "id": "protocol-and-transport",
+      "describe": "Check HTTP, JSON-RPC and unsupported stream handling without a cluster.",
+      "run": "if [ -d labs/m9 ]; then python3 -m unittest discover -s labs/m9 -p test_service.py -v; else python3 -m unittest discover -s m9 -p test_service.py -v; fi",
+      "assert": {"exit": 0},
+      "hint": "Inspect the M9 service and client protocol tests."
+    }
+  ]
+}

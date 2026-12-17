@@ -1,0 +1,11 @@
+{
+  "checks": [
+    {
+      "id": "mcp-fixture",
+      "describe": "Check MCP methods, release outcomes, Pod identities and cleanup UID matching.",
+      "run": "if [ -d labs/m9 ]; then python3 -m unittest discover -s labs/m9 -v; else python3 -m unittest discover -s m9 -v; fi",
+      "assert": {"exit": 0},
+      "hint": "Run the standalone M9 tests and inspect the failed assertion."
+    }
+  ]
+}
