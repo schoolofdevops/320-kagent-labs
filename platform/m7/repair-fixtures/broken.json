@@ -1,0 +1,72 @@
+{
+    "apiVersion": "api.kagent.dev/v1alpha3",
+    "kind": "Agent",
+    "metadata": {
+        "creationTimestamp": "2026-12-17T23:56:47Z",
+        "generation": 1,
+        "labels": {
+            "m7-run": "35b0a2ba35a918055bec5a303672d32a"
+        },
+        "name": "m7-readiness",
+        "namespace": "kagent",
+        "resourceVersion": "42661",
+        "uid": "2a095081-a231-4fbb-a58a-80bbf83cdd27"
+    },
+    "spec": {
+        "harnessRef": {
+            "name": "m7-readiness"
+        },
+        "template": {
+            "inline": {
+                "description": "Review synthetic release evidence without a hosted model."
+            }
+        }
+    },
+    "status": {
+        "conditions": [
+            {
+                "lastTransitionTime": "2026-12-17T23:56:47Z",
+                "message": "Agent explicitly selects its template and harness",
+                "observedGeneration": 1,
+                "reason": "Accepted",
+                "status": "True",
+                "type": "Accepted"
+            },
+            {
+                "lastTransitionTime": "2026-12-17T23:56:47Z",
+                "message": "All requested egress grants are admitted",
+                "observedGeneration": 1,
+                "reason": "Applied",
+                "status": "True",
+                "type": "EgressPoliciesApplied"
+            },
+            {
+                "lastTransitionTime": "2026-12-17T23:56:47Z",
+                "message": "All runtime references resolved",
+                "observedGeneration": 1,
+                "reason": "Resolved",
+                "status": "True",
+                "type": "ResolvedRefs"
+            },
+            {
+                "lastTransitionTime": "2026-12-17T23:56:47Z",
+                "message": "Resolved configuration is compatible with the Harness",
+                "observedGeneration": 1,
+                "reason": "Compatible",
+                "status": "True",
+                "type": "Compatible"
+            },
+            {
+                "lastTransitionTime": "2026-12-17T23:56:47Z",
+                "message": "rebuilding after golden failure, retry 1; waiting for the ActorTemplate golden snapshot",
+                "observedGeneration": 1,
+                "reason": "ActorTemplatePending",
+                "status": "False",
+                "type": "Ready"
+            }
+        ],
+        "desiredRevision": "db330996ac956f75aff102feb7a2a8ed3d42f5d63f332742f9b3ca6154e5a470",
+        "observedGeneration": 1,
+        "workloadImage": "172.18.0.3:5000/m7/reviewer@sha256:fbf691d7b668dcaa10762a34cf615d91aec933e77e2c66762f92481b284a37d3"
+    }
+}

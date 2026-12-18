@@ -1,0 +1,18 @@
+{
+  "checks": [
+    {
+      "id": "local-reviewer",
+      "describe": "The deterministic reviewer and adapter input transformation pass their local tests.",
+      "run": "if [ -d labs/m7 ]; then root=labs; else root=.; fi; python3 \"$root/platform/m7/test_reviewer.py\"",
+      "assert": {"exit": 0},
+      "hint": "Run the reviewer tests and inspect the failing case."
+    },
+    {
+      "id": "managed-evidence",
+      "describe": "The managed task, readiness recovery and cleanup match the local result.",
+      "run": "if [ -d labs/m7 ]; then root=labs; else root=.; fi; python3 \"$root/m7/check.py\" \"$AGENTHUB_EVIDENCE_DIR\"",
+      "assert": {"exit": 0},
+      "hint": "Inspect the captured task, readiness and cleanup files; do not fabricate missing evidence."
+    }
+  ]
+}

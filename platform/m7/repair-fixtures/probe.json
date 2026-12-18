@@ -1,0 +1,1 @@
+{"template": "m7-readiness-db330996ac95", "time": "2026-12-17T23:57:30.000032118Z", "boundary": "2026-12-17T23:56:47Z", "err": "while waiting for container wakeup probe: wakeup probe for \"kagent\" never returned 200 within 30s (16733 attempts, last error: Get \"http://169.254.17.2:8081/readyz\": dial tcp 169.254.17.2:8081: connect: connection refused)"}

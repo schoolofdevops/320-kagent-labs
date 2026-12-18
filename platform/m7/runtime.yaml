@@ -1,0 +1,27 @@
+apiVersion: api.kagent.dev/v1alpha3
+kind: Harness
+metadata:
+  name: m7-reviewer
+  namespace: kagent
+spec:
+  byo: {}
+  workload:
+    image: IMAGE_REPLACE
+    command: ["/app/.venv/bin/python", "/app/m7/adapter.py"]
+  substrate:
+    workerPoolRef:
+      name: kagent-default
+    snapshotPolicy:
+      location: s3://ate-snapshots/kagent/
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata:
+  name: m7-reviewer
+  namespace: kagent
+spec:
+  harnessRef:
+    name: m7-reviewer
+  template:
+    inline:
+      description: Review synthetic release evidence without a hosted model.
