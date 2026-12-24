@@ -1,11 +1,18 @@
 {
   "checks": [
     {
-      "id": "mcp-fixture",
-      "describe": "Check MCP methods, release outcomes, Pod identities and cleanup UID matching.",
-      "run": "if [ -d labs/m9 ]; then python3 -m unittest discover -s labs/m9 -v; else python3 -m unittest discover -s m9 -v; fi",
-      "assert": {"exit": 0},
-      "hint": "Run the standalone M9 tests and inspect the failed assertion."
+      "id": "mcp-server-accepted",
+      "describe": "The team-directory RemoteMCPServer is accepted and kagent discovered its service_owner tool.",
+      "run": "kubectl -n kagent get remotemcpserver team-directory -o json | jq -e '(.status.conditions[] | select(.type == \"Accepted\") | .status == \"True\") and ([.status.discoveredTools[].name] | index(\"service_owner\") != null)'",
+      "assert": { "contains": "true" },
+      "hint": "Apply team-directory-mcp.yaml with port 8000 in the url, as in Part D, and wait for the Accepted condition."
+    },
+    {
+      "id": "template-uses-both-servers",
+      "describe": "The k8s-helper AgentTemplate lists a tool from kagent-tool-server and one from team-directory.",
+      "run": "kubectl -n kagent get agenttemplate k8s-helper -o json | jq -e '[.spec.tools[].mcp.server.name] | (index(\"kagent-tool-server\") != null) and (index(\"team-directory\") != null)'",
+      "assert": { "contains": "true" },
+      "hint": "Apply k8s-helper-template.yaml from Part E."
     }
   ]
 }

@@ -1,25 +1,18 @@
 {
   "checks": [
     {
-      "id": "managed-and-recovery",
-      "describe": "Task correlation, explicit target and UID recovery guards.",
-      "run": "if [ -d labs/m12 ]; then python3 labs/m12/test_managed.py; else python3 m12/test_managed.py; fi",
-      "assert": {"exit": 0},
-      "hint": "Inspect the managed identity and cleanup tests."
+      "id": "pager-requires-approval",
+      "describe": "Agent pager is Ready and requires approval for page_owner only.",
+      "run": "kubectl -n kagent get agent pager -o json | jq -e '(.status.conditions[] | select(.type == \"Ready\") | .status == \"True\") and ([.spec.template.inline.tools[].mcp | select(.requireApproval == true) | .tools[]] == [\"page_owner\"])'",
+      "assert": { "contains": "true" },
+      "hint": "Apply pager.yaml from Part B. Only the binding that lists page_owner sets requireApproval: true."
     },
     {
-      "id": "scoped-client",
-      "describe": "The local gate and CI client reject invalid requests.",
-      "run": "if [ -d labs/m12 ]; then python3 -m unittest discover -s labs/m12 -p test_scope.py; else python3 -m unittest discover -s m12 -p test_scope.py; fi",
-      "assert": {"exit": 0},
-      "hint": "Inspect scope gate and client behavior."
-    },
-    {
-      "id": "preflight-and-recovery",
-      "describe": "Preflight preserves Docker selectors and recovery rejects ambiguous errors.",
-      "run": "if [ -d labs/m12 ]; then python3 -m unittest discover -s labs/m12 -p 'test_preflight.py' && python3 -m unittest discover -s labs/m12 -p 'test_recovery.py'; else python3 -m unittest discover -s m12 -p 'test_preflight.py' && python3 -m unittest discover -s m12 -p 'test_recovery.py'; fi",
-      "assert": {"exit": 0},
-      "hint": "Inspect M12 preflight and recovery guards."
+      "id": "one-page-sent",
+      "describe": "The directory server sent exactly one page: the approved one.",
+      "run": "kubectl -n kagent logs deployment/team-directory | grep -c 'PAGE sent' || true",
+      "assert": { "contains": "1" },
+      "hint": "Approve one request in Part C. A denied request, or a plain text reply, must not produce a page."
     }
   ]
 }

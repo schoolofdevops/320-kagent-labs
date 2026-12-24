@@ -1,16 +1,18 @@
 {
   "checks": [
     {
-      "id": "mcp-discovered",
-      "describe": "The controller discovers the named Deployment reader.",
-      "run": "kubectl -n kagent get remotemcpserver kagent-tool-server -o json | jq -e '.status.discoveredTools | any(.name == \"k8s_get_resource_yaml\")'",
-      "assert": { "contains": "true" }
+      "id": "agent-ready-with-tool",
+      "describe": "The k8s-helper Agent is ready and has the Deployment reader tool.",
+      "run": "kubectl -n kagent get agent k8s-helper -o json | jq -e '(.status.conditions[] | select(.type == \"Ready\") | .status == \"True\") and (.spec.template.inline.tools[0].mcp.tools | index(\"k8s_get_resource_yaml\") != null)'",
+      "assert": { "contains": "true" },
+      "hint": "Apply k8s-helper.yaml with the tools section from Part C and wait for READY to be True."
     },
     {
-      "id": "scope-denies-other-deployment",
-      "describe": "The tools Pod cannot read the existing second Deployment.",
-      "run": "kubectl -n checkout get deploy other -o name >/dev/null && kubectl -n kagent exec deploy/kagent-tools -c tools -- kubectl -n checkout get deploy other",
-      "assert": { "contains": "is forbidden: User \"system:serviceaccount:kagent:kagent-tools\"" }
+      "id": "tool-server-reads-only-checkout",
+      "describe": "The tool server can read checkout and is denied payments.",
+      "run": "kubectl -n kagent exec deploy/kagent-tools -- kubectl -n shop get deploy checkout -o name && kubectl -n kagent exec deploy/kagent-tools -- kubectl -n shop get deploy payments 2>&1",
+      "assert": { "contains": "deployments.apps \"payments\" is forbidden" },
+      "hint": "Apply tool-access.yaml from Part D. The Role must name only the checkout Deployment."
     }
   ]
 }

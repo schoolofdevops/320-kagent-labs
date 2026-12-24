@@ -1,25 +1,18 @@
 {
   "checks": [
     {
-      "id": "native-fixture-routing",
-      "describe": "The local fixture routes each review through its skill and guards the forbidden read.",
-      "run": "if [ -d labs/m11 ]; then python3 labs/m11/test_fixture.py; else python3 m11/test_fixture.py; fi",
-      "assert": {"exit": 0},
-      "hint": "Run the fixture tests and inspect the review tool sequence."
+      "id": "reviewer-ready-with-skill",
+      "describe": "Agent release-reviewer is Ready and mounts the release-check skill by digest.",
+      "run": "kubectl -n kagent get agent release-reviewer -o json | jq -e '(.status.conditions[] | select(.type == \"Ready\") | .status == \"True\") and (.spec.template.inline.skills[0].name == \"release-check\") and (.spec.template.inline.skills[0].source.oci | test(\"@sha256:[0-9a-f]{64}$\"))'",
+      "assert": { "contains": "true" },
+      "hint": "Apply release-reviewer.yaml with the version 2 digest reference and wait for Ready (Part D, last step)."
     },
     {
-      "id": "native-runner",
-      "describe": "The runner checks skill identity, tool results and context markers.",
-      "run": "if [ -d labs/m11 ]; then python3 labs/m11/test_runner.py; else python3 m11/test_runner.py; fi",
-      "assert": {"exit": 0},
-      "hint": "Run the runner tests and inspect the reported assertion."
-    },
-    {
-      "id": "native-container",
-      "describe": "The container fixture runs without network access and enforces file permissions.",
-      "run": "if [ -d labs/m11 ]; then python3 labs/m11/test_container.py; else python3 m11/test_container.py; fi",
-      "assert": {"exit": 0},
-      "hint": "Check Docker availability and run the container fixture tests."
+      "id": "two-skill-versions-pushed",
+      "describe": "The local registry holds versions v1 and v2 of the skills image.",
+      "run": "curl -s http://localhost:5001/v2/skills/tags/list | jq -e '(.tags | index(\"v1\") != null) and (.tags | index(\"v2\") != null)'",
+      "assert": { "contains": "true" },
+      "hint": "Build and push both versions from platform/m11 (Part A and Part C). The registry container from Module 7 must be running."
     }
   ]
 }

@@ -1,11 +1,18 @@
 {
   "checks": [
     {
-      "id": "core-unit",
-      "describe": "Run the required offline M16 suites and all additional top-level test suites.",
-      "run": "python3 -c 'import pathlib, sys, unittest; root = pathlib.Path(\"labs/m16\") if pathlib.Path(\"labs/m16\").is_dir() else pathlib.Path(\"m16\"); required = (\"test_run.py\", \"test_report.py\"); names = sorted(set(required) | {p.name for p in root.glob(\"test_*.py\")}); sys.path.insert(0, str(root.resolve())); suites = [unittest.defaultTestLoader.discover(str(root), pattern=name) for name in names]; counts = [suite.countTestCases() for suite in suites]; print(\"\\n\".join(f\"{name}: {count} tests\" for name, count in zip(names, counts)), flush=True); sys.exit(1 if not all(counts) else not unittest.TextTestRunner(verbosity=2).run(unittest.TestSuite(suites)).wasSuccessful())'",
-      "assert": {"exit": 0},
-      "hint": "Ensure test_run.py and test_report.py exist and every discovered suite contains tests; inspect any test failures."
+      "id": "pool-back-to-one",
+      "describe": "WorkerPool kagent-default is back to one ready worker.",
+      "run": "kubectl -n kagent get workerpool kagent-default -o json | jq -e '.spec.replicas == 1 and .status.readyReplicas == 1'",
+      "assert": { "contains": "true" },
+      "hint": "Run the scale command from Part E to return the pool to one replica."
+    },
+    {
+      "id": "bursts-ran",
+      "describe": "The three bursts created at least 16 Sessions for k8s-helper.",
+      "run": "kagent -o json agent session list | jq -e '[.sessions[] | select(.agent.ref.name == \"k8s-helper\")] | length >= 16'",
+      "assert": { "contains": "true" },
+      "hint": "Run the bursts of 4, 6 and 6 tasks from Parts B, C and D."
     }
   ]
 }

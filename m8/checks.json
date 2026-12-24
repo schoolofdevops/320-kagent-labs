@@ -1,32 +1,18 @@
 {
   "checks": [
     {
-      "id": "messages-fixture",
-      "describe": "The local Messages fixture emits the expected deterministic event stream.",
-      "run": "if [ -d labs/m8 ]; then python3 labs/m8/test_fixture.py; else python3 m8/test_fixture.py; fi",
-      "assert": {"exit": 0},
-      "hint": "Inspect the fixture server and its SSE event sequence."
+      "id": "claude-agent-ready",
+      "describe": "The code-helper Agent is ready on the claude-default Harness.",
+      "run": "kubectl -n kagent get agent code-helper -o json | jq -e '.spec.harnessRef.name == \"claude-default\" and (.status.conditions[] | select(.type == \"Ready\") | .status == \"True\")'",
+      "assert": { "contains": "true" },
+      "hint": "Apply code-helper.yaml with modelConfig.name sonnet-code and wait for the Ready condition."
     },
     {
-      "id": "patch-scope",
-      "describe": "The patch extractor rejects edits outside reviewer.py.",
-      "run": "if [ -d labs/m8 ]; then python3 labs/m8/test_patch.py; else python3 m8/test_patch.py; fi",
-      "assert": {"exit": 0},
-      "hint": "Inspect the diff header validation; also run git apply --check."
-    },
-    {
-      "id": "preflight-fail-closed",
-      "describe": "The preflight reports a missing plugin and a mismatched cluster.",
-      "run": "if [ -d labs/m8 ]; then python3 labs/m8/test_preflight.py; else python3 m8/test_preflight.py; fi",
-      "assert": {"exit": 0},
-      "hint": "Inspect the preflight's input and context checks."
-    },
-    {
-      "id": "isolated-git-denial",
-      "describe": "An unprivileged Git client creates a non-noop commit and the root-owned remote rejects it.",
-      "run": "if [ -d labs/m8 ]; then python3 labs/m8/test_helpers.py; else python3 m8/test_helpers.py; fi",
-      "assert": {"exit": 0},
-      "hint": "Inspect Docker availability, the disposable client commit and remote denial."
+      "id": "model-config-has-no-provider-options",
+      "describe": "The sonnet-code ModelConfig sets no Anthropic provider options.",
+      "run": "kubectl -n kagent get modelconfig sonnet-code -o json | jq -e '.spec.provider == \"Anthropic\" and (.spec | has(\"anthropic\") | not)'",
+      "assert": { "contains": "true" },
+      "hint": "Apply model-config.yaml from Part B. It must not contain an anthropic: block."
     }
   ]
 }

@@ -1,11 +1,18 @@
 {
   "checks": [
     {
-      "id": "core-unit",
-      "describe": "Run the required offline M15 suites and any additional top-level test suites.",
-      "run": "python3 -c 'import pathlib, sys, unittest; root = pathlib.Path(\"labs/m15\") if pathlib.Path(\"labs/m15\").is_dir() else pathlib.Path(\"m15\"); required = (\"test_collector.py\", \"test_fixture.py\", \"test_resources.py\", \"test_gateway.py\", \"test_runtime.py\", \"test_recover.py\", \"test_run.py\", \"test_pending.py\", \"test_verify.py\"); names = sorted(set(required) | {p.name for p in root.glob(\"test_*.py\")}); sys.path.insert(0, str(root.resolve())); suites = [unittest.defaultTestLoader.discover(str(root), pattern=name) for name in names]; counts = [suite.countTestCases() for suite in suites]; print(\"\\n\".join(f\"{name}: {count} tests\" for name, count in zip(names, counts)), flush=True); sys.exit(1 if not all(counts) else not unittest.TextTestRunner(verbosity=2).run(unittest.TestSuite(suites)).wasSuccessful())'",
-      "assert": {"exit": 0},
-      "hint": "Install labs/m15/requirements.txt, ensure every required suite exists and contains tests, then inspect failures."
+      "id": "jaeger-running",
+      "describe": "The Jaeger Deployment is available.",
+      "run": "kubectl -n kagent get deployment jaeger -o json | jq -e '.status.availableReplicas == 1'",
+      "assert": { "contains": "true" },
+      "hint": "Apply jaeger.yaml from Part A and wait for the rollout."
+    },
+    {
+      "id": "traced-agent-ready",
+      "describe": "Agent trace-demo is Ready on Harness traced, which exports traces to Jaeger.",
+      "run": "kubectl -n kagent get agent/trace-demo harness/traced -o json | jq -e '(.items[] | select(.kind == \"Agent\") | (.spec.harnessRef.name == \"traced\") and (.status.conditions[] | select(.type == \"Ready\") | .status == \"True\")) and (.items[] | select(.kind == \"Harness\") | [.spec.env[] | select(.name == \"OTEL_EXPORTER_OTLP_TRACES_ENDPOINT\") | .value | test(\"jaeger\")] == [true])'",
+      "assert": { "contains": "true" },
+      "hint": "Apply traced-harness.yaml and trace-demo.yaml from Part B. The Agent's harnessRef must be traced."
     }
   ]
 }
