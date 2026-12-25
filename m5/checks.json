@@ -4,15 +4,28 @@
       "id": "agent-back-on-default-harness",
       "describe": "The k8s-helper Agent is ready on the kagent-default Harness.",
       "run": "kubectl -n kagent get agent k8s-helper -o json | jq -e '.spec.harnessRef.name == \"kagent-default\" and (.status.conditions[] | select(.type == \"Ready\") | .status == \"True\")'",
-      "assert": { "contains": "true" },
+      "assert": {
+        "contains": "true"
+      },
       "hint": "Apply k8s-helper.yaml with harnessRef.name set back to kagent-default, as in the Clean up section."
     },
     {
       "id": "default-pool-ready",
       "describe": "The default WorkerPool has one ready worker.",
       "run": "kubectl -n kagent get workerpool kagent-default -o json | jq -e '.status.readyReplicas == 1'",
-      "assert": { "contains": "true" },
+      "assert": {
+        "contains": "true"
+      },
       "hint": "Wait for the replacement worker Pod from Part D to become Running."
+    },
+    {
+      "id": "team-helper-removed",
+      "describe": "The team-helper Agent, the team-harness Harness and the team-pool WorkerPool from Part E are gone.",
+      "run": "kubectl -n kagent get agent,harness,workerpool -o name | jq -R -s -e 'split(\"\\n\") | map(select(test(\"team-\"))) | length == 0'",
+      "assert": {
+        "contains": "true"
+      },
+      "hint": "Run the commands in the Clean up section: delete the Session, then the Agent team-helper, the Harness team-harness and the WorkerPool team-pool."
     }
   ]
 }

@@ -1,0 +1,31 @@
+{
+  "checks": [
+    {
+      "id": "automatic-recovery-off",
+      "describe": "Run after the crash-recovery section's last step: automatic recovery is off again.",
+      "run": "kubectl -n kagent get configmap kagent-controller -o jsonpath='{.data.controller\\.yaml}' | grep -c 'automaticRecovery: true' || true",
+      "assert": {
+        "contains": "0"
+      },
+      "hint": "Optional section 'Recover a Session after its worker is killed': run the last helm upgrade with --set config.sessions.automaticRecovery=false and wait for the controller rollout."
+    },
+    {
+      "id": "controller-watches-kagent-only",
+      "describe": "Run after the WorkerPool-in-another-namespace section: platform-pools is gone and no shared pool is left.",
+      "run": "(kubectl get namespace -o name; kubectl get workerpool -A -o name) | grep -c -E 'platform-pools|shared-pool' || true",
+      "assert": {
+        "contains": "0"
+      },
+      "hint": "Optional section 'Run an Agent on a WorkerPool in another namespace': delete the pool, restore rbac.namespaces={kagent} with helm upgrade, then delete the platform-pools namespace."
+    },
+    {
+      "id": "shared-agent-removed",
+      "describe": "The shared-helper Agent and shared-harness Harness of the section are removed.",
+      "run": "kubectl -n kagent get agent,harness -o name | grep -c 'shared-' || true",
+      "assert": {
+        "contains": "0"
+      },
+      "hint": "Delete shared-helper and shared-harness with kubectl -n kagent delete, as in the section's clean up."
+    }
+  ]
+}

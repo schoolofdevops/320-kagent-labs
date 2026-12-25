@@ -1,0 +1,22 @@
+{
+  "checks": [
+    {
+      "id": "repo-box-removed",
+      "describe": "Run after the Git workspace section: repo-box is gone and the toolbox template of Part B is untouched.",
+      "run": "kubectl -n kagent get sandboxtemplate -o name | grep -c -E 'repo-box' || true",
+      "assert": {
+        "contains": "0"
+      },
+      "hint": "Optional section 'Start a Sandbox with a Git repository already checked out': delete both Sandboxes, then kubectl -n kagent delete sandboxtemplate repo-box."
+    },
+    {
+      "id": "toolbox-template-kept",
+      "describe": "The toolbox SandboxTemplate from the core path is still there.",
+      "run": "kubectl -n kagent get sandboxtemplate -o name",
+      "assert": {
+        "contains": "sandboxtemplate.api.kagent.dev/toolbox"
+      },
+      "hint": "Do not delete toolbox; Module 6 keeps it. Recreate it from toolbox.yaml in Part B."
+    }
+  ]
+}

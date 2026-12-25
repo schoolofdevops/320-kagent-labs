@@ -1,18 +1,49 @@
 {
   "checks": [
     {
-      "id": "specialist-templates-on-gateway-route",
-      "describe": "AgentTemplates owner-finder and workload-inspector exist and use ModelConfig gateway-openai.",
-      "run": "kubectl -n kagent get agenttemplate owner-finder workload-inspector -o json | jq -e '[.items[].spec.modelConfig.name] == [\"gateway-openai\", \"gateway-openai\"]'",
-      "assert": { "contains": "true" },
-      "hint": "Change modelConfig.name to gateway-openai in both template files and apply them (Part C)."
+      "id": "lead-calls-specialists-as-tools",
+      "describe": "Agent incident-lead is Ready and both of its sub-agents use mode AsTool.",
+      "run": "kubectl -n kagent get agent incident-lead -o json | jq -e '(.status.conditions[] | select(.type == \"Ready\") | .status == \"True\") and ([.spec.template.inline.tools[].subAgent | [.name, .mode]] == [[\"workload_inspector\", \"AsTool\"], [\"owner_finder\", \"AsTool\"]])'",
+      "assert": {
+        "contains": "true"
+      },
+      "hint": "Part D: add mode: AsTool under the name of both sub-agents in incident-lead.yaml and apply it; wait for Ready."
     },
     {
-      "id": "lead-and-gateway-removed",
-      "describe": "The incident-lead Agent and the LiteLLM gateway are removed after the lab.",
-      "run": "kubectl -n kagent get agent,deployment -o name | grep -c -E 'agent.api.kagent.dev/incident-lead|deployment.apps/litellm' || true",
-      "assert": { "contains": "0" },
-      "hint": "Run the commands in the Clean up section."
+      "id": "specialists-have-one-tool-each",
+      "describe": "The two specialist templates exist with one tool each.",
+      "run": "kubectl -n kagent get agenttemplate owner-finder workload-inspector -o json | jq -c '[.items[] | [.metadata.name, [.spec.tools[].mcp.tools[]]]] | sort'",
+      "assert": {
+        "contains": "[[\"owner-finder\",[\"service_owner\"]],[\"workload-inspector\",[\"k8s_get_resource_yaml\"]]]"
+      },
+      "hint": "Part A: apply owner-finder.yaml and workload-inspector.yaml; each template lists exactly one tool."
+    },
+    {
+      "id": "tool-server-reads-checkout-not-payments",
+      "describe": "The tool server identity can read the checkout Deployment and is refused for payments.",
+      "run": "kubectl -n kagent exec deploy/kagent-tools -- kubectl -n shop get deployment checkout -o name; kubectl -n kagent exec deploy/kagent-tools -- kubectl -n shop get deployment payments 2>&1 | grep -c Forbidden",
+      "assert": {
+        "matches": "deployment.apps/checkout\\s+1"
+      },
+      "hint": "Module 9 sets the Role for kagent-tools. In Part E the payments read must show Forbidden as that identity."
+    },
+    {
+      "id": "approval-specialist-is-a-handoff",
+      "describe": "The escalator template requires approval and escalation-lead is Ready with that sub-agent in Handoff mode (no mode set).",
+      "run": "kubectl -n kagent get agenttemplate escalator -o json | jq -e '.spec.tools[0].mcp.requireApproval == true' && kubectl -n kagent get agent escalation-lead -o json | jq -e '(.status.conditions[] | select(.type == \"Ready\") | .status == \"True\") and (.spec.template.inline.tools[0].subAgent.mode == null)'",
+      "assert": {
+        "matches": "true\\s+true"
+      },
+      "hint": "Part F: with mode: AsTool the Agent stays Compatible=False. Delete that line, apply again and wait for Ready."
+    },
+    {
+      "id": "no-page-sent-by-this-lab",
+      "describe": "The approval-gated page of Part F was never approved: the directory log has no page with that message.",
+      "run": "kubectl -n kagent logs deployment/team-directory | grep -c 'down since 14:05' || true",
+      "assert": {
+        "contains": "0"
+      },
+      "hint": "Part F stops at TASK_STATE_INPUT_REQUIRED. Nothing in this lab approves the request."
     }
   ]
 }

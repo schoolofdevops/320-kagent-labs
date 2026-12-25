@@ -4,15 +4,28 @@
       "id": "jaeger-running",
       "describe": "The Jaeger Deployment is available.",
       "run": "kubectl -n kagent get deployment jaeger -o json | jq -e '.status.availableReplicas == 1'",
-      "assert": { "contains": "true" },
+      "assert": {
+        "contains": "true"
+      },
       "hint": "Apply jaeger.yaml from Part A and wait for the rollout."
     },
     {
       "id": "traced-agent-ready",
       "describe": "Agent trace-demo is Ready on Harness traced, which exports traces to Jaeger.",
       "run": "kubectl -n kagent get agent/trace-demo harness/traced -o json | jq -e '(.items[] | select(.kind == \"Agent\") | (.spec.harnessRef.name == \"traced\") and (.status.conditions[] | select(.type == \"Ready\") | .status == \"True\")) and (.items[] | select(.kind == \"Harness\") | [.spec.env[] | select(.name == \"OTEL_EXPORTER_OTLP_TRACES_ENDPOINT\") | .value | test(\"jaeger\")] == [true])'",
-      "assert": { "contains": "true" },
+      "assert": {
+        "contains": "true"
+      },
       "hint": "Apply traced-harness.yaml and trace-demo.yaml from Part B. The Agent's harnessRef must be traced."
+    },
+    {
+      "id": "traced-captures-tool-arguments",
+      "describe": "The traced Harness records tool arguments on spans.",
+      "run": "kubectl -n kagent get harness traced -o json | jq -e '[.spec.env[] | select(.name == \"OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT\") | .value] == [\"SPAN_ONLY\"]'",
+      "assert": {
+        "contains": "true"
+      },
+      "hint": "Add OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT with the value SPAN_ONLY to the env list in traced-harness.yaml and apply it."
     }
   ]
 }

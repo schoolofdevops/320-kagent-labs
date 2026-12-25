@@ -1,0 +1,18 @@
+{
+  "checks": [
+    {
+      "id": "session-upgrade-command",
+      "describe": "The kagent CLI has the Session upgrade command the optional section uses.",
+      "run": "kagent agent session upgrade --help",
+      "assert": { "contains": "newer revision of its Agent" },
+      "hint": "Optional section 'Upgrade a running Session to the latest revision': check `kagent version` is 1.1.1 or later and that the kagent on your PATH is the one from Module 2."
+    },
+    {
+      "id": "upgrade-demo-removed",
+      "describe": "Run after the section's clean up: the upgrade-demo Agent is gone and k8s-helper is still there.",
+      "run": "kubectl -n kagent get agent -o name | grep -c -E 'upgrade-demo' || true",
+      "assert": { "contains": "0" },
+      "hint": "Run the clean up commands at the end of the optional section: kubectl -n kagent delete agent upgrade-demo."
+    }
+  ]
+}

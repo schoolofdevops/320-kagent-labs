@@ -9,6 +9,8 @@ kagent-tools:
         cpu: 10m
   rbac:
     create: false
+examples:
+  enabled: false
 providers:
   ollama:
     config:

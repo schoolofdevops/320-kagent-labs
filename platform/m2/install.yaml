@@ -1,7 +1,7 @@
 install:
   defaultModelProvider: Ollama
   kagent:
-    version: 1.0.2
+    version: 1.1.1
     valuesFiles: [kagent.values.yaml]
   substrate:
-    version: 1.0.0
+    version: 1.1.0

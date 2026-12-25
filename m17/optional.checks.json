@@ -1,0 +1,31 @@
+{
+  "checks": [
+    {
+      "id": "inject-demo-removed",
+      "describe": "Run after the credential rules section: the demo policy, Secret and Agent are removed.",
+      "run": "(kubectl -n kagent get egresspolicy,agent,secret -o name) | grep -c -E 'inject-demo|header-check|demo-header' || true",
+      "assert": {
+        "contains": "0"
+      },
+      "hint": "Optional section 'Add a credential at the gateway with EgressPolicy rules': delete header-check, inject-demo and the demo-header Secret."
+    },
+    {
+      "id": "allow-example-kept",
+      "describe": "The allow-example policy from Part C is untouched.",
+      "run": "kubectl -n kagent get egresspolicy -o name",
+      "assert": {
+        "contains": "egresspolicy.api.kagent.dev/allow-example"
+      },
+      "hint": "The section must not delete allow-example; re-apply allow-example.yaml from Part C."
+    },
+    {
+      "id": "egress-rules-field",
+      "describe": "The EgressPolicy CRD has the rules list, and authentication is marked deprecated.",
+      "run": "kubectl explain egresspolicy.spec.destinations.authentication",
+      "assert": {
+        "contains": "Deprecated: use Rules"
+      },
+      "hint": "rules arrived in kagent 1.1; check the CRD chart version with helm list."
+    }
+  ]
+}

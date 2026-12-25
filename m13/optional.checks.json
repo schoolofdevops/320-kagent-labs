@@ -1,0 +1,18 @@
+{
+  "checks": [
+    {
+      "id": "handoff-lead-takes-turns",
+      "describe": "handoff-lead is Ready with both sub-agents in the default Handoff mode, and the specialists hand back to it.",
+      "run": "kubectl -n kagent get agent handoff-lead -o json | jq -e '(.status.conditions[] | select(.type == \"Ready\") | .status == \"True\") and ([.spec.template.inline.tools[].subAgent.mode] == [null, null])' && kubectl -n kagent get agenttemplate owner-finder workload-inspector -o json | jq -e '[.items[].spec.systemPrompt | contains(\"transfer back to handoff_lead\")] == [true, true]'",
+      "assert": { "matches": "true\\s+true" },
+      "hint": "Optional section: apply handoff-lead.yaml and add the transfer-back sentence to both templates."
+    },
+    {
+      "id": "teardown-removed-lab-objects",
+      "describe": "Run after Teardown: no lead Agent and no specialist template of this lab remains.",
+      "run": "kubectl -n kagent get agent,agenttemplate -o name | grep -c -E 'incident-lead|escalation-lead|handoff-lead|owner-finder|workload-inspector|escalator' || true",
+      "assert": { "contains": "0" },
+      "hint": "Run the Teardown commands. sonnet and team-directory stay."
+    }
+  ]
+}

@@ -1,18 +1,11 @@
 {
   "checks": [
     {
-      "id": "shared-release-request",
-      "describe": "The lesson and optional exercise use the same anchor request.",
-      "run": "grep -Fq 'Check whether a build passed its tests. Cite the source.' site/docs/m1-introduction/lesson.md && grep -Fq 'Check whether a build passed its tests. Cite the source.' site/docs/m1-introduction/lab.md",
+      "id": "paper-exercise-has-answers",
+      "describe": "The optional paper exercise is present and its answers sit in a folded block.",
+      "run": "grep -Fq '## Optional: Decide on paper whether a request needs kagent' site/docs/m1-introduction/lab.md && grep -Fq '<summary>Compare your answers</summary>' site/docs/m1-introduction/lab.md",
       "assert": { "exit": 0 },
-      "hint": "Run from the course source root. Keep the target, release ID, and requested evidence consistent across the lesson and exercise."
-    },
-    {
-      "id": "decision-and-feedback",
-      "describe": "The offline exercise presents both changes and asks for commitment before its folded feedback.",
-      "run": "awk '/^### Change one requirement$/ { changed = NR } /you can open `checkout-42\\/test-report` yourself/ { source = NR } /have no verified copy/ { missing = NR } /Commit to your answers/ { commit = NR } /^<details>$/ { fold = NR } /^<summary>Compare your decisions<\\/summary>$/ { feedback = NR } END { exit !(changed && changed < source && source < missing && missing < commit && commit < fold && fold < feedback) }' site/docs/m1-introduction/lab.md",
-      "assert": { "exit": 0 },
-      "hint": "Keep the changed CI request, both checkout-42 report cases and the commitment prompt above the folded feedback."
+      "hint": "Run from the course source root. The exercise heading and the folded answers must both be on the lab page."
     }
   ]
 }

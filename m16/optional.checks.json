@@ -1,0 +1,22 @@
+{
+  "checks": [
+    {
+      "id": "big-harness-removed",
+      "describe": "Run after the Harness resources section: big-helper and big-harness are removed.",
+      "run": "kubectl -n kagent get agent,harness -o name | grep -c -E 'big-' || true",
+      "assert": {
+        "contains": "0"
+      },
+      "hint": "Optional section 'Reserve more CPU and memory for the Actors of one Harness': delete the Sessions, the Agent and then the Harness."
+    },
+    {
+      "id": "harness-resources-field",
+      "describe": "The Harness CRD has the resources field the section uses.",
+      "run": "kubectl explain harness.spec.resources",
+      "assert": {
+        "contains": "runtimeDefaults"
+      },
+      "hint": "The resources field arrived in kagent 1.1; check the CRD chart version with helm list."
+    }
+  ]
+}

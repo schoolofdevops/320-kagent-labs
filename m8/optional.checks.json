@@ -1,0 +1,22 @@
+{
+  "checks": [
+    {
+      "id": "capability-lab-objects-removed",
+      "describe": "Run after the capabilities section: locked-harness, locked-helper and plain-helper are gone.",
+      "run": "kubectl -n kagent get agent,harness -o name | grep -c -E 'locked-|plain-helper' || true",
+      "assert": {
+        "contains": "0"
+      },
+      "hint": "Optional section 'Limit the Linux capabilities of a Harness': delete the two Agents, then the Harness."
+    },
+    {
+      "id": "capability-allow-list-enforced",
+      "describe": "The Harness CRD still limits securityContext.capabilities.add to an allowed list.",
+      "run": "kubectl explain harness.spec.securityContext.capabilities.add",
+      "assert": {
+        "contains": "Only"
+      },
+      "hint": "If this fails, the Harness CRD is older than kagent 1.1; upgrade the CRD chart."
+    }
+  ]
+}
